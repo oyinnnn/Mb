@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>MB QUEST</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root{--bg:#0b1220;--panel:#121d30;--panel2:#1a2940;--text:#f4f7fb;--muted:#aab8cc;--accent:#69d6b0;--gold:#f2c66d;--red:#ff8585;--line:#2a3a52}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#101b2d,#080e18 65%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+    .wrap{max-width:900px;margin:auto;padding:18px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .brand{font-weight:900;letter-spacing:.08em;font-size:1.35rem}.brand span{color:var(--accent)}.tag{font-size:.72rem;color:var(--muted);letter-spacing:.12em}
+    .pill{border:1px solid var(--line);padding:6px 10px;border-radius:99px;color:var(--muted);font-size:.78rem}
+    .hero{background:linear-gradient(120deg,#18364a,#1b2a43);border:1px solid #34536a;border-radius:22px;padding:22px;margin-bottom:16px}
+    h1{font-size:1.65rem;line-height:1.15;margin:5px 0 8px} h2{font-size:1.12rem;margin:0 0 12px} p{margin:6px 0;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+    .stat strong{display:block;font-size:1.45rem}.stat small{color:var(--muted)}
+    nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tab,button{border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}
+    .tab.active,button.primary{background:var(--accent);color:#092018}.tab{white-space:nowrap}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mode{min-height:135px;text-align:left}.mode b{display:block;font-size:1.02rem;margin:7px 0}.mode span{color:var(--muted);font-size:.88rem;font-weight:400}
+    .section{display:none}.section.active{display:block}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+    label{display:block;color:var(--muted);font-size:.86rem;margin:10px 0 5px}input,select,textarea{width:100%;background:#0b1423;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+    textarea{min-height:82px;resize:vertical}.field{flex:1;min-width:180px}.muted{color:var(--muted)}.small{font-size:.82rem}.list{display:grid;gap:9px;margin-top:12px}
+    .item{padding:12px;background:#0e192a;border:1px solid var(--line);border-radius:12px}.item strong{display:block}.item small{color:var(--muted)}
+    .option{display:block;width:100%;text-align:left;margin:8px 0;background:#1a2940;border:1px solid var(--line)}.option.chosen{outline:2px solid var(--gold)}.option.correct{background:#123b32;border-color:var(--accent)}.option.wrong{background:#40232a;border-color:var(--red)}
+    .feedback{padding:13px;border-radius:12px;background:#0d1a2a;border:1px solid var(--line);margin:12px 0}.hidden{display:none!important}
+    .progress{height:8px;background:#26354b;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);width:0}
+    .notice{border-left:3px solid var(--gold);padding:10px 12px;background:#241f16;border-radius:8px;color:#f3dfb6;font-size:.88rem}
+    footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.78rem}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:10px}.stat strong{font-size:1.2rem}.hero{padding:18px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">MB <span>QUEST</span></div><div class="tag">THE MEDICAL STUDENT CHALLENGE</div></div>
+    <div class="pill" id="rank">Medical Rookie</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="tag">YOUR PERSONAL MEDICAL QUIZ ARENA</div>
+      <h1>Study smarter.<br>Compete with yourself.</h1>
+      <p>Add only the topics you've covered, practise them, and build towards mixed incourse challenges.</p>
+      <div class="stats">
+        <div class="stat"><strong id="xp">0</strong><small>XP</small></div>
+        <div class="stat"><strong id="accuracy">—</strong><small>Accuracy</small></div>
+        <div class="stat"><strong id="blocks">0</strong><small>Study blocks</small></div>
+      </div>
+    </section>
+
+    <nav>
+      <button class="tab active" data-tab="home">Home</button>
+      <button class="tab" data-tab="blocks">My blocks</button>
+      <button class="tab" data-tab="practice">Practise</button>
+      <button class="tab" data-tab="progress">Progress</button>
+    </nav>
+
+    <section id="home" class="section active">
+      <h2>Choose your arena</h2>
+      <div class="grid">
+        <button class="mode" onclick="showTab('blocks')">📚 <b>Block Practice</b><span>Quiz only on the topics you've entered as covered.</span></button>
+        <button class="mode" onclick="startQuiz('incourse')">🏆 <b>Incourse Challenge</b><span>Mixed questions from your covered-topic question bank.</span></button>
+        <button class="mode" onclick="startQuiz('practical')">🔬 <b>Practical Showdown</b><span>Visual/practical-style questions where available in your bank.</span></button>
+        <button class="mode" onclick="showTab('progress')">📈 <b>Performance</b><span>Review your XP, accuracy and answer history.</span></button>
+      </div>
+      <div class="notice" style="margin-top:14px">Your progress is saved on this device. For now, this first version works offline after it has been hosted and opened once. It does not sync between devices.</div>
+    </section>
+
+    <section id="blocks" class="section">
+      <h2>Add a study block</h2>
+      <p>Enter the subject and exactly what you've read. MB QUEST will use these as your covered topics.</p>
+      <div class="card">
+        <div class="row">
+          <div class="field"><label for="subject">Subject</label><select id="subject"><option>Anatomy</option><option>Physiology</option><option>Medical Biochemistry</option></select></div>
+          <div class="field"><label for="blockname">Block name</label><input id="blockname" placeholder="e.g. Upper limb bones"></div>
+        </div>
+        <label for="topics">Topics/subtopics covered</label>
+        <textarea id="topics" placeholder="e.g. Clavicle, scapula, humerus; landmarks, articulations, attachments"></textarea>
+        <div class="row" style="margin-top:12px"><button class="primary" onclick="addBlock()">Save study block</button></div>
+      </div>
+      <div class="row between" style="margin-top:18px"><h2>Your covered blocks</h2><span class="pill" id="blockcount">0 blocks</span></div>
+      <div id="blocklist" class="list"></div>
+    </section>
+
+    <section id="practice" class="section">
+      <div id="quiz-start">
+        <h2>Build your practice session</h2>
+        <p>Block Practice selects one saved block. Incourse Challenge mixes questions from all your saved blocks.</p>
+        <label for="blockselect">Choose a block for Block Practice</label>
+        <select id="blockselect"></select>
+        <label for="quizmode">Session type</label>
+        <select id="quizmode"><option value="block">Block Practice</option><option value="incourse">Incourse Challenge</option><option value="practical">Practical Showdown</option></select>
+        <button class="primary" style="margin-top:12px" onclick="startQuiz(document.getElementById('quizmode').value)">Start session</button>
+        <p class="small">The starter question set is a small sample. You can add your own questions below; questions are only eligible when their block is saved.</p>
+        <div class="card" style="margin-top:16px">
+          <h2>Add a question to your bank</h2>
+          <div class="row">
+            <div class="field"><label>Subject</label><select id="qsubject"><option>Anatomy</option><option>Physiology</option><option>Medical Biochemistry</option></select></div>
+            <div class="field"><label>Linked block</label><select id="qblock"></select></div>
+          </div>
+          <label>Question</label><textarea id="qtext" placeholder="Write the question"></textarea>
+          <div class="row">
+            <div class="field"><label>Option A</label><input id="qa"></div><div class="field"><label>Option B</label><input id="qb"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Option C</label><input id="qc"></div><div class="field"><label>Option D</label><input id="qd"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Correct option</label><select id="qcorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></div>
+            <div class="field"><label>Difficulty</label><select id="qdifficulty"><option>Beginner</option><option>Intermediate</option><option>Advanced</option><option>Incourse</option></select></div>
+          </div>
+          <label>Explanation</label><textarea id="qexplain" placeholder="Why is this the correct answer?"></textarea>
+          <button class="primary" style="margin-top:12px" onclick="addQuestion()">Save question</button>
+        </div>
+      </div>
+      <div id="quiz-play" class="card hidden">
+        <div class="row between"><span class="pill" id="quiz-label">Block Practice</span><span class="muted small" id="qcount">Question 1/10</span></div>
+        <div class="progress" style="margin:12px 0"><span id="qprogress"></span></div>
+        <h2 id="question"></h2>
+        <div id="options"></div>
+        <div id="feedback" class="feedback hidden"></div>
+        <div class="row between"><span class="muted small" id="live-score"></span><button id="next" class="primary" disabled onclick="nextQuestion()">Next question</button></div>
+      </div>
+      <div id="quiz-result" class="card hidden"></div>
+    </section>
+
+    <section id="progress" class="section">
+      <h2>Your performance</h2>
+      <div class="stats">
+        <div class="stat"><strong id="p-xp">0</strong><small>Total XP</small></div>
+        <div class="stat"><strong id="p-correct">0</strong><small>Correct</small></div>
+        <div class="stat"><strong id="p-attempts">0</strong><small>Attempted</small></div>
+      </div>
+      <div class="card">
+        <h2>Recent activity</h2>
+        <div id="history" class="list"><p>No quiz attempts yet. Your first session will appear here.</p></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button onclick="exportData()">Export my data</button><button onclick="resetData()">Reset all data</button></div>
+      <p class="small">Export creates a backup file you can keep. Reset permanently clears data saved in this browser.</p>
+    </section>
+  </main>
+  <footer>MB QUEST • Version 1.0 prototype • Your study journey, your pace.</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
